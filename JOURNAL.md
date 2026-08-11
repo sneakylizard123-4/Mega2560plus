@@ -66,3 +66,27 @@ exported a spinning render of the board to see it from all angles. satisfying se
 ![3d render](images/3d-render.png)
 
 **Total time spent: 1 hour**
+
+# August 6: images and firmware
+
+exported the renders of every schematic sheet so the project actually documents itself - root, usbuart, esp32, mega2560, power, sensors, peripherals, translator, headers. renamed the pcb layout render to pcb-render-top so it matches how the 3d render is named, and cleaned up the silkscreen so labels stop overlapping and the board doesnt look like a mess of text. the silkscreen is finally something i want to show people.
+
+also set up the firmware as a platformio project with two environments. the mega runs stock arduino - it drives the usb-uart through the ft231xs, does a read/write sanity check on the fm24c64c fram over i2c, and bridges its serial to the esp32 so the two chips can actually talk. the esp32-s3 polls all the sensors - scd41 co2, bme680, lsm6dsl over spi, ds3231 rtc - checks the w25q128 flash jedec id, and drives the ws2812b leds as a little rainbow status light. wrote the readme to tie the whole thing together.
+![schematic index](images/schematics/07-Peripherals.png)
+![schematic index](images/schematics/08-Translator.png)
+
+**Total time spent: 3 hours**
+
+# August 8: production files
+
+used the fabrication toolkit to export the production package - gerbers zipped up for jlcpcb, plus a machine-readable bom, a position file for the pick and place, and the ipc netlist for the flying probe test. this board is going to be real soon.
+
+**Total time spent: 2 hours**
+
+# August 8: bom and picking lcsc parts
+
+time to figure out what the board actually costs. started the bom export and went part hunting on lcsc. reused a bunch of part numbers from my older boards - the ftdiboard and mp3player boms came in clutch, so all the usb-c, microsd, and sensor parts were already verified. searched out the rest, and had to swap two things that arent stocked anymore: the w25q128jvs flash became the jvsiq variant (same chip, same footprint) and the fm24c64c fram became the fm24c64b since the c never showed up on lcsc.
+
+the smd parts land around $51 per board before shipping. the through-hole mega headers, battery holder, and a couple of the rarer led colors have to be sourced separately. next up is actually pulling the trigger on jlcpcb - pcb is $105 and stencil is $37, so the whole first run shakes out to roughly $200-210 for five boards.
+
+**Total time spent: 4 hours**
