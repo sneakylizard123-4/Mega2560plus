@@ -80,6 +80,7 @@ also set up the firmware as a platformio project with two environments. the mega
 # August 8: production files
 
 used the fabrication toolkit to export the production package - gerbers zipped up for jlcpcb, plus a machine-readable bom, a position file for the pick and place, and the ipc netlist for the flying probe test. this board is going to be real soon.
+![pcb render](images/pcb-render-iso.png)
 
 **Total time spent: 2 hours**
 
@@ -88,5 +89,6 @@ used the fabrication toolkit to export the production package - gerbers zipped u
 time to figure out what the board actually costs. started the bom export and went part hunting on lcsc. reused a bunch of part numbers from my older boards - the ftdiboard and mp3player boms came in clutch, so all the usb-c, microsd, and sensor parts were already verified. searched out the rest, and had to swap two things that arent stocked anymore: the w25q128jvs flash became the jvsiq variant (same chip, same footprint) and the fm24c64c fram became the fm24c64b since the c never showed up on lcsc.
 
 the smd parts land around $51 per board before shipping. the through-hole mega headers, battery holder, and a couple of the rarer led colors have to be sourced separately. next up is actually pulling the trigger on jlcpcb - pcb is $105 and stencil is $37, so the whole first run shakes out to roughly $200-210 for five boards.
+![pcb render](images/pcb-render-bottom.png)
 
 **Total time spent: 4 hours**
