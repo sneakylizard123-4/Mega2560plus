@@ -51,14 +51,52 @@ started the pcb layout. this board is going to be huge - its a mega after all, k
 
 **Total time spent: 6 hours**
 
-# August 5: 3d models and finishing the pcb
+# August 4: board outline and component placement
 
-tracked down proper step models for the scd41 co2 sensor and the ws2812b leds so the 3d view isnt just a pile of boxes. the scd41 one came straight from sensirion, the ws2812b i grabbed from somewhere sketchy but it looks right.
+drew the board outline first. 100x53mm, same as the original mega so it fits shields. the two rows of mega headers (2x18 and 2x6) run along the long edges, the power and analog headers along the short edges. had to nail down the exact edge-to-edge spacing from the mega reference drawings so shields still line up.
 
-routed the whole board. the interesting bit was keeping the antenna area of the esp32 clear and getting the switching regulator traces clean. ran drc and it passed first try which shocked me. the board is a chunky 100x53mm which is basically a mega, i love it.
-![pcb layout](images/pcb-render-top.png)
+then came placement. the atmega2560 goes in the center - its a 14x14mm tquad and there are 100 pins to escape route, so giving it room is critical. esp32-s3 module goes near the top edge, antenna hanging over the board edge so the rf area stays clear underneath. the sensors (scd41, bme680, lsm6dsl) are clustered on the right side away from the switching regulator - you dont want the buck's inductor noise sitting right next to a co2 sensor. the power section takes up the left quarter of the board: barrel jack, polyfuses, tps62163 with its coilcraft inductor, tlv75733 ldos, and all the input/output caps.
+![pcb top-down](images/pcb-top-ortho.png)
 
-**Total time spent: 7 hours**
+**Total time spent: 5 hours**
+
+# August 4: power section layout
+
+the power section was the first thing to route because it has the most constraints. the tps62163 buck converter needs fat copper traces between the input caps, the inductor, and the output caps - if these paths are too long or too thin you get voltage ringing and emi. the inductor is a coilcraft xal5030-222mec and it sits right next to the buck ic with short fat connections on both sides.
+
+the input side has two mbr0520 schottky diodes for reverse polarity protection off the barrel jack, two 500mA polyfuses (f1, f2) for overcurrent, and bulk caps. the tps62163 steps this down to 5v, and then two tlv75733 ldo's take it to 3.3v for the esp32 and the sensors. the whole section has heavy copper fills to handle the current and keep the thermal resistance low.
+![pcb angled](images/pcb-top-angle.png)
+
+**Total time spent: 4 hours**
+
+# August 5: esp32 placement and antenna keepout
+
+the esp32-s3-wroom-1u has an onboard antenna and this was the scariest part of the layout. you have to keep a keepout zone completely free of copper, ground planes, traces, and silkscreen underneath and around the antenna or you detune it and destroy the rf performance. this means no ground pour on any layer in that zone, no vias, nothing.
+
+positioned the module near the top edge of the board with the antenna overhanging slightly so its clear of everything. the flash chip (w25q128) and its decoupling cap sit on the opposite side of the module away from the antenna. the esp32's 3.3v rail has its own decoupling cluster right at the power pins. routed the uart lines from the esp32 down through the sn74lvc1t45 level translators to the mega's serial1 pins.
+![pcb isometric](images/pcb-iso-right.png)
+
+**Total time spent: 3 hours**
+
+# August 5: signal routing and i2c bus
+
+the i2c bus connects the mega, esp32, bme680, scd41, lsm6dsl, ds3231m, and fm24c64c - seven devices all sharing sda and scl with pull-ups. routed this as a differential-ish pair through the middle of the board, keeping it away from the switching regulator's inductor and the esp32's rf area. the bus runs at 400khz so trace length matching isnt critical but keeping it clean is.
+
+the level translators (u16, u17 sn74lvc1t45) sit between the 5v mega side and the 3.3v esp32 side of the uart lines. routed these with short direct paths. the ws2812b leds are daisy-chained on a single data line from the esp32's gpio, running along the bottom edge of the board in a row of eight. each has its own decoupling cap right at the vdd pin.
+![pcb bottom](images/pcb-back-angle.png)
+
+**Total time spent: 4 hours**
+
+# August 5: mega pin header escapes and drc
+
+the hardest routing job was escaping all 100 pins of the atmega2560 out to the header pads. the mega's tquad-100 has pins on all four sides, and they have to fan out to two rows of headers along the board edges without crossing each other. this took forever - lots of pushing and shoving traces around to find paths.
+
+used a 6-layer stackup (signal-ground-power-ground-signal-signal) so there are plenty of ground planes and routing channels. the inner power layer handles the 5v and 3.3v distribution. after finishing the routing, ran drc and it passed first try which absolutely shocked me - usually there are at least a few clearance violations or unconnected nets to fix. checked the connectivity report against the netlist to make sure nothing was missed.
+
+tracked down proper step models for the scd41 co2 sensor and the ws2812b leds so the 3d view isnt just a pile of boxes. the scd41 one came straight from sensirion, the ws2812b i grabbed from somewhere sketchy but it looks right. the board is done and it looks clean.
+![pcb render](images/pcb-render-top.png)
+
+**Total time spent: 6 hours**
 
 # August 6: spinning render
 
