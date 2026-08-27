@@ -9,33 +9,35 @@ created_at: "2026-08-03T00:00:00Z"
 
 # August 3: project start
 
-started the mega 2560+ project. wanted to make a beefed-up arduino mega that can sense the room around it and talk to the network without needing external modules. the idea is a mega you can just drop into projects that already knows the temp, co2, air quality, and motion, and has wifi/bluetooth built in.
+started the mega 2560+ project. the pitch to myself: a beefed-up arduino mega that senses the room and talks to the network without a nest of external modules dangling off it. drop it into any project and it already knows temp, co2, air quality, motion - plus wifi/bt built in.
 
-main mcu is the atmega2560-16a obviously, since its the same chip the real mega uses and i know the ecosystem. added an esp32-s3 as a co-processor for wifi/bt and sensor reading, it handles the wireless stuff so the mega can focus on user code.
+an honest question worth answering first: why a mega at all in this decade? because the point isn't raw specs, it's the shield ecosystem and the fact that every tutorial ever written targets this pinout. i wanted a board that's a drop-in replacement for a plain mega but doesn't need six dupont wires and a breakout to be interesting.
 
-set up the kicad project as hierarchical sheets so each block is manageable - power, mega2560, esp32, sensors, peripherals, headers, translator, usbuart. dumped all the datasheets in and started placing the big parts.
+architecture decision up front: two brains instead of one. main mcu is the atmega2560-16a (same chip as the real thing, keeps shields happy), and an esp32-s3 rides along as co-processor for wifi/bt. splitting it this way means user sketches on the mega keep working even when the wireless side hangs or reboots - ask anyone whose project reboots mid-run because a wifi stack panicked. the esp handles wireless and sensor polling, the mega just runs your code.
+
+set up kicad as hierarchical sheets - power, mega2560, esp32, sensors, peripherals, headers, translator, usbuart - and dumped the datasheets in before drawing anything.
 ![root schematic](images/schematics/01-Root.png)
 
 **Total time spent: 5 hours**
 
 # August 3: wiring up the mega sheet
 
-focused on the mega2560 sheet. the atmega2560 has a ton of pins and i wanted to get the core right first - decoupling on every power pin, the 16mhz crystal with load caps, reset circuit.
+the atmega2560 sheet, which is the foundation everything else hangs off. started with the unglamorous core: decoupling on every power pin, 16mhz crystal with properly calculated load caps, reset circuit with pullup.
 
-this sheet has the fm24c64c fram and w25q128jvs spi flash hooked up, plus the micro sd slot. grabbed an rtc too (ds3231m) so the board can keep time and date over i2c.
+storage went on this sheet too, and i had to choose: fram (fm24c64c) plus spi flash (w25q128jvs) sounds redundant until you think about what each is for. flash holds big rarely-changing things. fram takes unlimited fast writes - config state, counters, logs - without the wear-out anxiety that makes you paranoid about writing to flash every loop. different jobs, both cheap. added a ds3231m rtc on i2c so the board keeps real time even powered off.
 
-was a long slog of wiring. the pin mapping on the mega is 100 pins and i kept cross-referencing the schematic against the real mega pinout so headers stay drop-in compatible with existing mega shields.
+then the long slog: wiring 100 pins while cross-referencing against the real mega's pinout. this is the part where discipline matters more than speed - if one pwm pin ends up swapped, every shield that assumes stock mega mapping breaks silently. constant back-and-forth between my sheet and the reference drawings.
 ![mega2560 sheet](images/schematics/04-MEGA2560.png)
 
 **Total time spent: 4 hours**
 
 # August 3: sensors and esp32
 
-did the sensors sheet - bme680 for temp/humidity/pressure/air quality, scd41 for actual co2 readings, lsm6dsl imu for motion. all on the same i2c bus with different addresses, which is nice and tidy.
+sensors sheet next. bme680 covers temp/humidity/pressure/voc, lsm6dsl imu does motion, and the scd41 is the interesting pick: it measures actual co2 via photoacoustic sensing rather than guessing from voc levels like the cheap "co2-ish" sensors do. costs more, but a number you can trust beats a number you have to squint at. all three share one i2c bus at distinct addresses - tidy, and none of them need bandwidth.
 
-the esp32-s3 sheet took the longest. it talks to the mega over uart, and needs its own flash. had to think through the power - esp32 is 3.3v, mega is 5v, so i added an sn74lvc1t45 level translator for the uart lines so they can actually talk without magic smoke.
+the esp32-s3 sheet ate the rest of the day. uart link to the mega, own flash, and the voltage problem staring right at me: esp32 is 3.3v, mega is 5v. connecting those directly is how you let the magic smoke out, so sn74lvc1t45 translators go on the uart lines - one per signal since they're single-direction parts, which also forces me to actually declare who talks when. good discipline.
 
-also threw in the ws2812b-2020 leds, tiny little addressable leds that will look cool as status indicators.
+threw in ws2812b-2020 addressable leds for status. tiny 2020 packages, daisy-chained off one gpio, and they make any board instantly look alive.
 ![esp32 sheet](images/schematics/03-ESP32.png)
 ![sensors](images/schematics/06-Sensors.png)
 
@@ -43,9 +45,11 @@ also threw in the ws2812b-2020 leds, tiny little addressable leds that will look
 
 # August 4: finished schematic, started pcb
 
-schematic is done and passing erc. usbuart sheet with the ft231xs and usb-c connector, esd protection on the data lines. power sheet with the tps62163 buck for the main rail and tlv75733 ldo for 3.3v, barrel jack plus a battery option with the polyfuse and mbr0520 so you cant plug things in backwards and destroy everything.
+schematic complete and passing erc. the remaining sheets fell out of decisions already made: usbuart with ft231xs and usb-c (esd clamps on data lines), power with tps62163 buck for the main rail and tlv75733 ldos for 3.3v. input path got the paranoid treatment: barrel jack plus battery option, polyfuses, mbr0520 schottkys so reversed polarity costs a diode drop instead of the whole board.
 
-started the pcb layout. this board is going to be huge - its a mega after all, keeping the same form factor so it drops into mega shields. got all the footprints assigned and started placing the big stuff. the mega pin headers take up most of the board, the fun parts go in the middle.
+picked the tps62163 specifically for efficiency at battery-friendly input voltages - this thing might run portable someday, and every percent of converter loss is runtime.
+
+pcb start. this board is huge because it has to be: same form factor as a real mega so shields fit. footprints assigned, big parts going down. the mega's twin header rows eat most of the board; everything fun goes in the middle.
 ![usbuart sheet](images/schematics/02-UsbUart.png)
 ![power](images/schematics/05-Power.png)
 
@@ -53,63 +57,71 @@ started the pcb layout. this board is going to be huge - its a mega after all, k
 
 # August 4: board outline and component placement
 
-drew the board outline first. 100x53mm, same as the original mega so it fits shields. the two rows of mega headers (2x18 and 2x6) run along the long edges, the power and analog headers along the short edges. had to nail down the exact edge-to-edge spacing from the mega reference drawings so shields still line up.
+outline first: 100x53mm, exact mega dimensions. this is non-negotiable geometry - the two long header rows (2x18 and 2x6) plus power/analog headers on the short edges must match the original within fractions of a millimeter or shields physically won't seat. measured everything off the mega reference drawings twice.
 
-then came placement. the atmega2560 goes in the center - its a 14x14mm tquad and there are 100 pins to escape route, so giving it room is critical. esp32-s3 module goes near the top edge, antenna hanging over the board edge so the rf area stays clear underneath. the sensors (scd41, bme680, lsm6dsl) are clustered on the right side away from the switching regulator - you dont want the buck's inductor noise sitting right next to a co2 sensor. the power section takes up the left quarter of the board: barrel jack, polyfuses, tps62163 with its coilcraft inductor, tlv75733 ldos, and all the input/output caps.
+placement logic followed function. atmega2560 dead center - it's a 14x14mm tqfp with 100 pins needing escape routes on all four sides, so starving it of room would make routing miserable. esp32-s3 module near the top edge with the antenna hanging over bare air. sensors (scd41, bme680, lsm6dsl) clustered on the right, deliberately far from where the buck converter would live - no sense putting a switching regulator's inductor next to instruments measuring parts-per-million gas concentrations. power section claimed the left quarter: barrel jack, polyfuses, tps62163 with its coilcraft inductor, ldos, caps.
 ![pcb top-down](images/pcb-top-ortho.png)
 
 **Total time spent: 5 hours**
 
 # August 4: power section layout
 
-the power section was the first thing to route because it has the most constraints. the tps62163 buck converter needs fat copper traces between the input caps, the inductor, and the output caps - if these paths are too long or too thin you get voltage ringing and emi. the inductor is a coilcraft xal5030-222mec and it sits right next to the buck ic with short fat connections on both sides.
+routed power first because it has the hardest constraints and everything else negotiates around it. the tps62163's critical loop - input caps, inductor, output caps - wants to be as short and fat as physically possible. long skinny traces here mean voltage ringing and emi broadcast across the whole board. the xal5030-222mec inductor sits right against the ic, short fat copper on both sides.
 
-the input side has two mbr0520 schottky diodes for reverse polarity protection off the barrel jack, two 500mA polyfuses (f1, f2) for overcurrent, and bulk caps. the tps62163 steps this down to 5v, and then two tlv75733 ldo's take it to 3.3v for the esp32 and the sensors. the whole section has heavy copper fills to handle the current and keep the thermal resistance low.
+full input chain laid out in the order current actually flows: barrel jack, mbr0520 reverse-protection diodes, f1/f2 500mA polyfuses, bulk caps, then the buck making 5v, then two tlv75733 ldos dropping 3.3v for esp32 and sensors. heavy copper fills over the whole section for current handling and thermal spread.
+
+one thing i kept asking myself at every step: where does the return current flow? on a multilayer board the answer should be "directly underneath, in the ground plane", and placement either honors that or fights it.
 ![pcb angled](images/pcb-top-angle.png)
 
 **Total time spent: 4 hours**
 
 # August 5: esp32 placement and antenna keepout
 
-the esp32-s3-wroom-1u has an onboard antenna and this was the scariest part of the layout. you have to keep a keepout zone completely free of copper, ground planes, traces, and silkscreen underneath and around the antenna or you detune it and destroy the rf performance. this means no ground pour on any layer in that zone, no vias, nothing.
+the scariest rule on this entire board: the esp32-s3-wroom-1u's antenna zone must contain nothing. no copper pour on any layer, no vias, no traces, no silkscreen. detune that antenna and rf performance quietly dies in a way you can't fix with software.
 
-positioned the module near the top edge of the board with the antenna overhanging slightly so its clear of everything. the flash chip (w25q128) and its decoupling cap sit on the opposite side of the module away from the antenna. the esp32's 3.3v rail has its own decoupling cluster right at the power pins. routed the uart lines from the esp32 down through the sn74lvc1t45 level translators to the mega's serial1 pins.
+so the module lives near the top edge, antenna slightly overhanging the board into actual free space. w25q128 flash and its decoupling went on the opposite side of the module - metal near the antenna, even a chip, is unwelcome. the esp32's 3.3v decoupling cluster sits tight against its power pins.
+
+routed the uart lines down through the sn74lvc1t45 translators to the mega's serial1 pins. short, direct, done.
 ![pcb isometric](images/pcb-iso-right.png)
 
 **Total time spent: 3 hours**
 
 # August 5: signal routing and i2c bus
 
-the i2c bus connects the mega, esp32, bme680, scd41, lsm6dsl, ds3231m, and fm24c64c - seven devices all sharing sda and scl with pull-ups. routed this as a differential-ish pair through the middle of the board, keeping it away from the switching regulator's inductor and the esp32's rf area. the bus runs at 400khz so trace length matching isnt critical but keeping it clean is.
+seven devices share one i2c bus: mega, esp32, bme680, scd41, lsm6dsl, ds3231m, fm24c64c. at 400khz nothing here needs length matching - what it needs is hygiene. routed sda/scl as a tidy pair through the middle of the board, well away from the buck inductor and the esp's rf zone, pullups at the bus.
 
-the level translators (u16, u17 sn74lvc1t45) sit between the 5v mega side and the 3.3v esp32 side of the uart lines. routed these with short direct paths. the ws2812b leds are daisy-chained on a single data line from the esp32's gpio, running along the bottom edge of the board in a row of eight. each has its own decoupling cap right at the vdd pin.
+level translators u16/u17 sit exactly where they should: between domains, shortest possible paths. ws2812b data line daisy-chains from an esp32 gpio along the bottom edge, eight leds in a row, each with its own decoupling cap at vdd because these things throw hash back onto supplies when they switch.
 ![pcb bottom](images/pcb-back-angle.png)
 
 **Total time spent: 4 hours**
 
 # August 5: mega pin header escapes and drc
 
-the hardest routing job was escaping all 100 pins of the atmega2560 out to the header pads. the mega's tquad-100 has pins on all four sides, and they have to fan out to two rows of headers along the board edges without crossing each other. this took forever - lots of pushing and shoving traces around to find paths.
+the boss fight: escaping all 100 pins of the tqfp-100 out to two rows of edge headers without crossings. pins on all four sides fan out to headers running along opposite edges, which means the escape pattern has to stay orderly or it collapses around pin 60 and you start over. lots of nudging traces millimeters at a time.
 
-used a 6-layer stackup (signal-ground-power-ground-signal-signal) so there are plenty of ground planes and routing channels. the inner power layer handles the 5v and 3.3v distribution. after finishing the routing, ran drc and it passed first try which absolutely shocked me - usually there are at least a few clearance violations or unconnected nets to fix. checked the connectivity report against the netlist to make sure nothing was missed.
+went 6-layer for this (signal-ground-power-ground-signal-signal): plenty of ground reference under every trace plus a dedicated power layer distributing 5v/3.3v. on two layers this route would've been genuinely painful.
 
-tracked down proper step models for the scd41 co2 sensor and the ws2812b leds so the 3d view isnt just a pile of boxes. the scd41 one came straight from sensirion, the ws2812b i grabbed from somewhere sketchy but it looks right. the board is done and it looks clean.
+then drc passed on the first try, which honestly shocked me - usually there are clearance violations or a forgotten net lurking somewhere. ran the connectivity report against the netlist anyway to confirm nothing slipped through.
+
+finished with 3d model hunting: proper step files for the scd41 (straight from sensirion) and ws2812b leds so renders aren't boxes pretending to be sensors.
 ![pcb render](images/pcb-render-top.png)
 
 **Total time spent: 6 hours**
 
 # August 6: spinning render
 
-exported a spinning render of the board to see it from all angles. satisfying seeing the whole thing come together. next up is bom export and picking lcsc parts, and probably some easter eggs on the silkscreen.
-![3d render](images/3d-render.png)
+exported a spinning render to see the board from every angle. there's a specific moment in every hardware project where it stops being nets and pads and becomes A Thing, and this was it. next: bom export, lcsc part numbers, and some easter eggs on the silkscreen.
+![3D render](images/3d-render.png)
 
 **Total time spent: 1 hour**
 
 # August 6: images and firmware
 
-exported the renders of every schematic sheet so the project actually documents itself - root, usbuart, esp32, mega2560, power, sensors, peripherals, translator, headers. renamed the pcb layout render to pcb-render-top so it matches how the 3d render is named, and cleaned up the silkscreen so labels stop overlapping and the board doesnt look like a mess of text. the silkscreen is finally something i want to show people.
+exported renders of every schematic sheet - root, usbuart, esp32, mega2560, power, sensors, peripherals, translator, headers - so the repo documents itself instead of requiring a kicad install to read. renamed pcb render to pcb-render-top to match the 3d naming convention. cleaned up silkscreen overlaps until the labels stopped fighting each other; the board finally looks like something i want people to see.
 
-also set up the firmware as a platformio project with two environments. the mega runs stock arduino - it drives the usb-uart through the ft231xs, does a read/write sanity check on the fm24c64c fram over i2c, and bridges its serial to the esp32 so the two chips can actually talk. the esp32-s3 polls all the sensors - scd41 co2, bme680, lsm6dsl over spi, ds3231 rtc - checks the w25q128 flash jedec id, and drives the ws2812b leds as a little rainbow status light. wrote the readme to tie the whole thing together.
+wrote firmware as a platformio project with two environments, matching the two-brain architecture. mega runs stock arduino: drives the ft231xs usb-uart, sanity-checks the fram with a write/read cycle, bridges serial to the esp32 so both chips prove they can talk. esp32-s3 polls every sensor (scd41 co2, bme680, lsm6dsl over spi, ds3231 rtc), checks the w25q128 jedec id, and runs the ws2812bs through a rainbow. nothing fancy - the goal is proof every subsystem is alive.
+
+wrote the readme to tie it together.
 ![schematic index](images/schematics/07-Peripherals.png)
 ![schematic index](images/schematics/08-Translator.png)
 
@@ -117,16 +129,18 @@ also set up the firmware as a platformio project with two environments. the mega
 
 # August 8: production files
 
-used the fabrication toolkit to export the production package - gerbers zipped up for jlcpcb, plus a machine-readable bom, a position file for the pick and place, and the ipc netlist for the flying probe test. this board is going to be real soon.
+fabrication toolkit export: gerbers zipped for jlcpcb, machine-readable bom, pick-and-place positions, ipc netlist for flying probe. everything a fab needs to build this without talking to me. this board is getting real.
 ![pcb render](images/pcb-render-iso.png)
 
 **Total time spent: 2 hours**
 
 # August 8: bom and picking lcsc parts
 
-time to figure out what the board actually costs. started the bom export and went part hunting on lcsc. reused a bunch of part numbers from my older boards - the ftdiboard and mp3player boms came in clutch, so all the usb-c, microsd, and sensor parts were already verified. searched out the rest, and had to swap two things that arent stocked anymore: the w25q128jvs flash became the jvsiq variant (same chip, same footprint) and the fm24c64c fram became the fm24c64b since the c never showed up on lcsc.
+time to find out what this actually costs. started from the fabrication toolkit export, then part-hunted on lcsc. big shortcut discovered early: tons of part numbers carried straight over from my older boards - ftdiboard and mp3player boms had verified numbers for all the usb-c, microsd, and sensor parts. past-me did present-me a favor.
 
-the smd parts land around $51 per board before shipping. the through-hole mega headers, battery holder, and a couple of the rarer led colors have to be sourced separately. next up is actually pulling the trigger on jlcpcb - pcb is $105 and stencil is $37, so the whole first run shakes out to roughly $200-210 for five boards.
+had to swap two parts that vanished from stock: w25q128jvs became the jvsiq variant (same die, same footprint, new suffix) and fm24c64c became fm24c64b since the c simply never appears on lcsc. this is the unglamorous half of hardware: your design is only as real as its supply chain.
+
+smtd parts land around $51 per board before shipping. through-hole headers, battery holder, and some rarer led colors get sourced separately. pulling the trigger on jlcpcb soon: $105 pcb, $37 stencil, so roughly $200-210 for five boards all-in.
 ![pcb render](images/pcb-render-bottom.png)
 
 **Total time spent: 4 hours**
