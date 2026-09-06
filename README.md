@@ -1,12 +1,12 @@
 # Mega 2560+
 
-Mega 2560+ is an upgraded version of the Arduino Mega 2560. It keeps the same form factor and pinout as the original so it still drops into every Mega shield, but it adds an onboard sensor suite and an ESP32-S3 co-processor for WiFi, Bluetooth, and sensor reading.
+Mega 2560+ is an upgraded version of the Arduino Mega 2560. It keeps the same form factor and pinout as the original so it still works with every Mega shield, but it adds an onboard sensor suite and an ESP32-S3 co-processor for WiFi, Bluetooth, and sensor reading.
 
 ![3D render](images/3d-render.png)
 
 ## Why I made it
 
-I kept reaching for a Mega plus a pile of breakout boards — a CO2 sensor here, an IMU there, a WiFi module taped on somewhere. It was messy and fragile. I wanted a single board I can just drop into a project that already knows the room around it: temperature, humidity, air quality, CO2, and motion. And since everything talks to the network these days, an ESP32-S3 handles the WiFi/Bluetooth so the Mega can focus on running the actual project.
+I kept using a Mega plus a pile of breakout boards, a CO2 sensor here, an IMU there, a WiFi module taped on somewhere. It was messy and fragile. I wanted a single board I can just drop into a project that already knows the room around it: temperature, humidity, air quality, CO2, and motion. And since everything talks to the network these days, an ESP32-S3 handles the WiFi/Bluetooth so the Mega can focus on running the actual project.
 
 ## Key Features
 
@@ -21,7 +21,7 @@ I kept reaching for a Mega plus a pile of breakout boards — a CO2 sensor here,
 - USB-C with FT231XS USB-UART and ESD protection
 - WS2812B-2020 addressable status LEDs
 - TPS62163 buck + TLV75733 LDO power section, barrel jack or battery input with reverse polarity protection
-- Drop-in Mega pinout — compatible with existing Mega shields
+- Drop-in Mega pinout, compatible with existing Mega shields
 
 ## Images
 
@@ -44,7 +44,9 @@ I kept reaching for a Mega plus a pile of breakout boards — a CO2 sensor here,
 
 ## How to use
 
-It's an Arduino Mega with extras. Flash it like any Mega — the ATmega2560 programs over the USB-C port. The sensors and RTC sit on the I2C bus (SCL/SDA at pins 20/21) with different addresses:
+It's an Arduino Mega with extras. Flash it like any Mega. The ATmega2560 programs over the USB-C port.
+The esp32 has its own usb header for programming which is connected directly to the esp32.
+The sensors and RTC sit on the I2C bus (SCL/SDA at pins 20/21) with different addresses:
 
 | Device   | I2C Address |
 |----------|-------------|
@@ -57,8 +59,8 @@ The ESP32-S3 connects to the Mega over UART (Serial1) through level translators,
 
 ## Assembly
 
-1. Solder all SMD components, starting with the smallest packages (0402) and working up.
-2. Solder the through-hole headers, connectors, and the USB-C receptacle.
+1. Apply solder paste and solder all front side smd parts
+2. Solder the through-hole parts and the stuff on the back of the board.
 3. Insert the CR2032 coin cell for RTC backup.
 4. Power via USB-C or the barrel jack.
 
@@ -134,7 +136,7 @@ Build with `pio run -e mega2560` and `pio run -e esp32s3`. The ESP32-S3 co-proce
 
 ## Known Issues
 
-- None yet — board hasn't been fabbed. Expect some after the first build.
+- None yet. Board hasn't been fabbed. Expect some after the first build.
 
 ## Credits
 

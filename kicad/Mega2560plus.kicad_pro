@@ -495,7 +495,7 @@
     "classes": [
       {
         "bus_width": 12,
-        "clearance": 0.2,
+        "clearance": 0.1,
         "diff_pair_gap": 0.25,
         "diff_pair_via_gap": 0.25,
         "diff_pair_width": 0.2,
@@ -648,7 +648,7 @@
         "uuid": "ce6f43d9-fcd1-49cd-b6fd-73341a971489"
       }
     ],
-    "used_designators": "J1-16,R1-33,RV1,L1,H1-6,BT1,SW1-3,F1-3,Q1,U1-19,D1-20,C1-46,#PWR1-153,Y1-2,JP1-2",
+    "used_designators": "C1-46,#PWR1-153,Y1-2,JP1-2,R1-33,J1-16,RV1,L1,H1-6,BT1,SW1-3,F1-3,Q1,D1-20,U1-19",
     "variants": []
   },
   "sheets": [
