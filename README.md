@@ -2,7 +2,7 @@
 
 Mega 2560+ is an upgraded version of the Arduino Mega 2560. It keeps the same form factor and pinout as the original so it still works with every Mega shield, but it adds an onboard sensor suite and an ESP32-S3 co-processor for WiFi, Bluetooth, and sensor reading.
 
-![3D render](images/V1/3d-render.png)
+![build](proof/V1/image/board_turns_on.jpg)
 
 ## Why I made it
 
