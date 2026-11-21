@@ -99,6 +99,7 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_rom/include/esp_rom_gpio.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/gpio_pins.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_gpio/include/driver/gpio_etm.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-ldo.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch-ng.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_touch_sens/include/driver/touch_sens.h \
@@ -132,6 +133,17 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/dport_access.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-periman.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_private/periph_ctrl.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/hal/esp32s3/include/hal/spi_ll.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_common/include/esp_types.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/include/soc/spi_periph.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/spi_pins.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/spi_mem_struct.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/spi_mem_reg.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/system_struct.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/include/soc/lldesc.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_rom/include/esp_rom_lldesc.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/hal/platform_port/include/hal/misc.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/hal/include/hal/spi_types.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/dport_reg.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/interrupt_reg.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/interrupt_core0_reg.h \

@@ -29,4 +29,5 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/log/include/esp_log_attr.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_common/include/esp_attr.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/log/include/esp_private/log_attr.h \
- /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-periman.h
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-periman.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-ldo.h

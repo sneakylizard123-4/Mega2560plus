@@ -20,6 +20,7 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/log/include/esp_log_attr.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_common/include/esp_attr.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/log/include/esp_private/log_attr.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_common/include/esp_idf_version.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/soc.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_common/include/esp_bit_defs.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/reg_base.h \
@@ -93,7 +94,6 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/heap/include/esp_heap_caps.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/heap/include/multi_heap.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_system/include/esp_system.h \
- /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_common/include/esp_idf_version.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/freertos/FreeRTOS-Kernel/portable/xtensa/include/freertos/portbenchmark.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_timer/include/esp_timer.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_etm.h \
@@ -125,6 +125,7 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/clk_tree_defs.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-gpio.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/variants/esp32s3/pins_arduino.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-ldo.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch-ng.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_touch_sens/include/driver/touch_sens.h \

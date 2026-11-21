@@ -103,6 +103,7 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_rom/include/esp_rom_gpio.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/gpio_pins.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_gpio/include/driver/gpio_etm.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-ldo.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch-ng.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_touch_sens/include/driver/touch_sens.h \
@@ -175,4 +176,63 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/HardwareI2C.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/SPI/src/SPI.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-spi.h \
- .pio/libdeps/esp32s3/Adafruit\ NeoPixel/Adafruit_NeoPixel.h
+ .pio/libdeps/esp32s3/Adafruit\ NeoPixel/Adafruit_NeoPixel.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFi.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/Print.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiType.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_wifi/include/esp_wifi_types.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_wifi/include/esp_wifi_types_generic.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_interface.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_wifi/include/local/esp_wifi_types_native.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_wifi/include/esp_wifi_types_generic.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiSTA.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiGeneric.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_wifi/include/esp_smartconfig.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_netif/include/esp_netif_types.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_netif/include/esp_netif_ip_addr.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_eth/include/esp_eth_driver.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_eth/include/esp_eth_com.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/hal/include/hal/eth_types.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_eth/include/esp_eth_spec.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_eth/include/esp_eth_mac_spi.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_eth/include/esp_eth_mac.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_spi/include/driver/spi_master.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/hal/include/hal/spi_types.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_spi/include/driver/spi_common.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_system/include/esp_ipc.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_eth/include/esp_eth_phy.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/espressif__network_provisioning/include/network_provisioning/manager.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/protocomm/include/common/protocomm.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/protocomm/include/security/protocomm_security.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/espressif__network_provisioning/include/network_provisioning/network_config.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/Network.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkInterface.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/Printable.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkEvents.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkManager.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/WString.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkClient.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/Client.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkServer.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/Server.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkUdp.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/Udp.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/cbuf.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_ringbuf/include/freertos/ringbuf.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiAP.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiScan.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiClient.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiServer.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/WiFi/src/WiFiUdp.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/libraries/Network/src/NetworkUdp.h \
+ .pio/libdeps/esp32s3/Adafruit\ BME680\ Library/Adafruit_BME680.h \
+ .pio/libdeps/esp32s3/Adafruit\ BusIO/Adafruit_I2CDevice.h \
+ .pio/libdeps/esp32s3/Adafruit\ BusIO/Adafruit_SPIDevice.h \
+ .pio/libdeps/esp32s3/Adafruit\ Unified\ Sensor/Adafruit_Sensor.h \
+ .pio/libdeps/esp32s3/Adafruit\ BME680\ Library/bme68x.h \
+ .pio/libdeps/esp32s3/Adafruit\ BME680\ Library/bme68x_defs.h \
+ .pio/libdeps/esp32s3/Adafruit\ LSM6DS/Adafruit_LSM6DSOX.h \
+ .pio/libdeps/esp32s3/Adafruit\ LSM6DS/Adafruit_LSM6DS.h \
+ .pio/libdeps/esp32s3/Adafruit\ BusIO/Adafruit_BusIO_Register.h \
+ .pio/libdeps/esp32s3/Adafruit\ BusIO/Adafruit_GenericDevice.h \
+ src/esp32/../../include/protocol.h

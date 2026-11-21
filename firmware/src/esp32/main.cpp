@@ -2,6 +2,10 @@
 #include <Wire.h>
 #include <SPI.h>
 #include <Adafruit_NeoPixel.h>
+#include <WiFi.h>
+#include <Adafruit_BME680.h>
+#include <Adafruit_LSM6DSOX.h>
+#include "../../include/protocol.h"
 
 #define MEGA_RX 5
 #define MEGA_TX 4
@@ -17,89 +21,26 @@
 #define FLASH_MISO 12
 #define SD_CS 9
 #define SD_DET 8
-#define RTC_INT 38
 #define NPX_PIN 39
 #define NPX_COUNT 8
 
 #define BME680_ADDR 0x76
-#define SCD41_ADDR 0x62
-#define DS3231_ADDR 0x68
-#define LSM6DSL_ADDR 0x6A
-#define FLASH_JEDEC_ID 0xEF4018
 
 #define I2C_FREQ 400000
-#define SENSOR_POLL_MS 5000
+#define SENSOR_POLL_MS 1000
 
 Adafruit_NeoPixel npx(NPX_COUNT, NPX_PIN, NEO_GRB + NEO_KHZ800);
-SPIClass imuSpi(HSPI);
+Adafruit_BME680 bme;
+Adafruit_LSM6DSOX imu;
 
-static uint8_t bcdToDec(uint8_t b)
-{
-    return ((b >> 4) * 10) + (b & 0x0F);
-}
-
-static bool scanAddress(uint8_t addr)
-{
-    Wire.beginTransmission(addr);
-    return Wire.endTransmission() == 0;
-}
-
-static bool readRegI2C(uint8_t addr, uint8_t reg, uint8_t* out, size_t len)
-{
-    Wire.beginTransmission(addr);
-    Wire.write(reg);
-    if (Wire.endTransmission(false) != 0)
-        return false;
-    Wire.requestFrom((uint8_t)addr, (uint8_t)len);
-    for (size_t i = 0; i < len && Wire.available(); i++)
-        out[i] = Wire.read();
-    return true;
-}
-
-static bool readBME680Id()
-{
-    uint8_t id = 0;
-    return readRegI2C(BME680_ADDR, 0xD0, &id, 1) && id == 0x61;
-}
-
-static void readSCD41Serial(uint32_t* serial)
-{
-    Wire.beginTransmission(SCD41_ADDR);
-    Wire.write(0x36);
-    Wire.write(0x80);
-    Wire.endTransmission();
-    delay(10);
-    uint8_t raw[9] = { 0 };
-    Wire.requestFrom((uint8_t)SCD41_ADDR, (uint8_t)9);
-    for (int i = 0; i < 9 && Wire.available(); i++)
-        raw[i] = Wire.read();
-    *serial = ((uint32_t)raw[0] << 16) | ((uint32_t)raw[1] << 8) | raw[2];
-}
-
-static uint32_t readDS3231Time()
-{
-    uint8_t regs[7] = { 0 };
-    if (!readRegI2C(DS3231_ADDR, 0x00, regs, 7))
-        return 0;
-    return ((uint32_t)bcdToDec(regs[6]) << 24) | ((uint32_t)bcdToDec(regs[5]) << 16) |
-           ((uint32_t)bcdToDec(regs[4]) << 8) | bcdToDec(regs[3]);
-}
-
-static bool readIMUWhoAmI()
-{
-    imuSpi.begin(IMU_SCK, IMU_MISO, IMU_MOSI, IMU_CS);
-    imuSpi.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
-    digitalWrite(IMU_CS, LOW);
-    imuSpi.transfer(0x80 | 0x0F);
-    uint8_t who = imuSpi.transfer(0x00);
-    digitalWrite(IMU_CS, HIGH);
-    imuSpi.endTransaction();
-    return who == LSM6DSL_ADDR;
-}
+static bool loggingEnabled = false;
+static uint32_t lastSensorRead = 0;
+static SensorData lastSensorData = {0};
+static bool bmeOk = false;
+static bool imuOk = false;
 
 static bool readFlashJedec(uint8_t* jedec)
 {
-    SPI.begin(FLASH_SCK, FLASH_MISO, FLASH_MOSI, FLASH_CS);
     SPI.beginTransaction(SPISettings(1000000, MSBFIRST, SPI_MODE0));
     digitalWrite(FLASH_CS, LOW);
     SPI.transfer(0x9F);
@@ -107,54 +48,87 @@ static bool readFlashJedec(uint8_t* jedec)
         jedec[i] = SPI.transfer(0x00);
     digitalWrite(FLASH_CS, HIGH);
     SPI.endTransaction();
-    return jedec[0] == 0xEF && jedec[1] == 0x40 && jedec[2] == 0x18;
+    return jedec[0] == 0xEF && jedec[1] == 0x40 && (jedec[2] == 0x18 || jedec[2] == 0x19);
 }
 
-static void printSensorReport()
+static void updateSensors()
 {
     uint32_t now = millis();
-    uint32_t serial = 0;
-    readSCD41Serial(&serial);
-
-    Serial.println();
-    Serial.println("--- Mega2560+ sensor report ---");
-    Serial.print("I2C bus: ");
-    Serial.print(scanAddress(BME680_ADDR) ? "BME680 " : "");
-    Serial.print(scanAddress(SCD41_ADDR) ? "SCD41 " : "");
-    Serial.print(scanAddress(DS3231_ADDR) ? "DS3231 " : "");
-    Serial.println();
-    Serial.print("BME680 id  : ");
-    Serial.println(readBME680Id() ? "0x61 OK" : "missing");
-    Serial.print("SCD41 ser  : ");
-    Serial.println(serial, HEX);
-    uint32_t dt = readDS3231Time();
-    if (dt)
+    if (now - lastSensorRead < SENSOR_POLL_MS && lastSensorData.valid)
+        return;
+    lastSensorRead = now;
+    
+    lastSensorData.valid = 0;
+    
+    if (bmeOk && bme.performReading())
     {
-        Serial.print("RTC (sec/date/mon/yr): ");
-        Serial.println(dt, DEC);
+        lastSensorData.temperature = bme.temperature;
+        lastSensorData.humidity = bme.humidity;
+        lastSensorData.pressure = bme.pressure / 100.0;
+        lastSensorData.gas_resistance = bme.gas_resistance;
+        lastSensorData.valid |= 0x04;
     }
-    Serial.print("LSM6DSL whoami: ");
-    Serial.println(readIMUWhoAmI() ? "0x6A OK" : "missing");
-    uint8_t jedec[3] = { 0 };
-    bool flash = readFlashJedec(jedec);
-    Serial.print("W25Q128 JEDEC: ");
-    if (flash)
+    
+    if (imuOk)
     {
-        Serial.print("0x");
-        for (int i = 0; i < 3; i++)
+        sensors_event_t accel, gyro, temp;
+        if (imu.getEvent(&accel, &gyro, &temp))
         {
-            if (jedec[i] < 0x10)
-                Serial.print("0");
-            Serial.print(jedec[i], HEX);
+            lastSensorData.gyro_x = (int16_t)(gyro.gyro.x * 1000);
+            lastSensorData.gyro_y = (int16_t)(gyro.gyro.y * 1000);
+            lastSensorData.gyro_z = (int16_t)(gyro.gyro.z * 1000);
+            lastSensorData.valid |= 0x02;
         }
-        Serial.println(" OK");
     }
-    else
+    
+    lastSensorData.timestamp = now / 1000;
+}
+
+static void sendSensorData()
+{
+    updateSensors();
+    Serial1.write(RESP_SENSORS);
+    Serial1.write((uint8_t*)&lastSensorData, sizeof(SensorData));
+    uint8_t checksum = 0;
+    uint8_t* p = (uint8_t*)&lastSensorData;
+    for (size_t i = 0; i < sizeof(SensorData); i++)
+        checksum ^= p[i];
+    Serial1.write(checksum);
+}
+
+static void handleCommand()
+{
+    if (Serial1.available() == 0) return;
+    
+    uint8_t cmd = Serial1.read();
+    
+    switch (cmd)
     {
-        Serial.println("missing");
+        case CMD_PING:
+            Serial1.write(RESP_PING);
+            break;
+        case CMD_GET_SENSORS:
+            sendSensorData();
+            break;
+        case CMD_GET_STATUS:
+            Serial1.write(RESP_STATUS);
+            Serial1.write(loggingEnabled ? 1 : 0);
+            Serial1.write(WiFi.status());
+            break;
+        case CMD_START_LOGGING:
+            loggingEnabled = true;
+            Serial1.write(RESP_LOGGING);
+            Serial1.write(1);
+            break;
+        case CMD_STOP_LOGGING:
+            loggingEnabled = false;
+            Serial1.write(RESP_LOGGING);
+            Serial1.write(0);
+            break;
+        default:
+            Serial1.write(RESP_NAK);
+            break;
     }
-    Serial.printf("uptime %us\n", now / 1000);
-    Serial.println("-----------------------------");
 }
 
 void setup()
@@ -163,41 +137,58 @@ void setup()
     Serial1.begin(115200, SERIAL_8N1, MEGA_RX, MEGA_TX);
     Wire.begin(I2C_SDA, I2C_SCL);
     Wire.setClock(I2C_FREQ);
+    SPI.begin(FLASH_SCK, FLASH_MISO, FLASH_MOSI, FLASH_CS);
 
-    pinMode(IMU_CS, OUTPUT);
-    digitalWrite(IMU_CS, HIGH);
     pinMode(FLASH_CS, OUTPUT);
     digitalWrite(FLASH_CS, HIGH);
     pinMode(SD_CS, OUTPUT);
     digitalWrite(SD_CS, HIGH);
     pinMode(SD_DET, INPUT_PULLUP);
-    pinMode(RTC_INT, INPUT);
 
     npx.begin();
     npx.show();
-
-    Serial.println("Mega2560+ ESP32 co-processor ready");
-    printSensorReport();
+    
+    bmeOk = bme.begin(BME680_ADDR);
+    if (bmeOk)
+    {
+        bme.setTemperatureOversampling(BME680_OS_8X);
+        bme.setHumidityOversampling(BME680_OS_2X);
+        bme.setPressureOversampling(BME680_OS_4X);
+        bme.setIIRFilterSize(BME680_FILTER_SIZE_3);
+        bme.setGasHeater(320, 150);
+    }
+    
+    imuOk = imu.begin_I2C(0x6A, &Wire);
+    if (!imuOk)
+        imuOk = imu.begin_I2C(0x6B, &Wire);
+    
+    Serial.println("Mega2560+ ESP32 co-processor ready (protocol mode)");
 }
 
 void loop()
 {
-    static uint32_t lastPoll = 0;
+    /*
     uint32_t now = millis();
-
-    while (Serial1.available())
-        Serial.write(Serial1.read());
+    
+    handleCommand();
+    
     while (Serial.available())
         Serial1.write(Serial.read());
-
-    if (now - lastPoll >= SENSOR_POLL_MS)
-    {
-        lastPoll = now;
-        printSensorReport();
-    }
-
+    
+    updateSensors();
+    
     uint16_t hue = (now >> 2) % 360;
-    for (int i = 0; i < NPX_COUNT; i++)
+    for (int i = 0; i < NPX_COUNT; i++) {
         npx.setPixelColor(i, npx.ColorHSV(hue + i * 45));
-    npx.show();
+        npx.show();
+    }
+        */
+
+    for (uint16_t h = 0; h < 65535; h += 1500) {
+        for (int i = 0; i < NPX_COUNT; i++) {
+            npx.setPixelColor(i, npx.ColorHSV(h, 255, 255));
+            npx.show();
+        }
+        delay(10);
+    }
 }

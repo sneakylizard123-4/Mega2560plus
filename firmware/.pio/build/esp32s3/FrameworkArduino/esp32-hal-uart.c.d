@@ -99,6 +99,7 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_rom/include/esp_rom_gpio.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/gpio_pins.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_gpio/include/driver/gpio_etm.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-ldo.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp32-hal-touch-ng.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_driver_touch_sens/include/driver/touch_sens.h \
@@ -130,8 +131,6 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/system_struct.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/system_reg.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/dport_access.h \
- /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/include/soc/uart_periph.h \
- /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/interrupts.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_rom/esp32s3/include/esp32s3/rom/gpio.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/register/soc/gpio_reg.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/hal/include/hal/gpio_hal.h \
@@ -148,5 +147,7 @@
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_private/uart_share_hw_ctrl.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_private/periph_ctrl.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/periph_defs.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/esp32s3/include/soc/interrupts.h \
  /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_private/esp_clk_tree_common.h \
- /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_clk_tree.h
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/esp_hw_support/include/esp_clk_tree.h \
+ /home/sneak/.platformio/packages/framework-arduinoespressif32-libs/esp32s3/include/soc/include/soc/uart_periph.h

@@ -2,7 +2,7 @@
 
 Mega 2560+ is an upgraded version of the Arduino Mega 2560. It keeps the same form factor and pinout as the original so it still works with every Mega shield, but it adds an onboard sensor suite and an ESP32-S3 co-processor for WiFi, Bluetooth, and sensor reading.
 
-![3D render](images/3d-render.png)
+![3D render](images/V1/3d-render.png)
 
 ## Why I made it
 
@@ -27,20 +27,20 @@ I kept using a Mega plus a pile of breakout boards, a CO2 sensor here, an IMU th
 
 ### PCB Layout
 
-![PCB render](images/pcb-render-top.png)
+![PCB render](images/V1/pcb-render-top.png)
 
 ### Schematic
 
-![Root schematic](images/schematics/01-Root.png)
+![Root schematic](images/V1/schematics/01-Root.png)
 
-![USB-UART](images/schematics/02-UsbUart.png)
-![ESP32](images/schematics/03-ESP32.png)
-![Mega 2560](images/schematics/04-MEGA2560.png)
-![Power](images/schematics/05-Power.png)
-![Sensors](images/schematics/06-Sensors.png)
-![Peripherals](images/schematics/07-Peripherals.png)
-![Translator](images/schematics/08-Translator.png)
-![Headers](images/schematics/09-Headers.png)
+![USB-UART](images/V1/schematics/02-UsbUart.png)
+![ESP32](images/V1/schematics/03-ESP32.png)
+![Mega 2560](images/V1/schematics/04-MEGA2560.png)
+![Power](images/V1/schematics/05-Power.png)
+![Sensors](images/V1/schematics/06-Sensors.png)
+![Peripherals](images/V1/schematics/07-Peripherals.png)
+![Translator](images/V1/schematics/08-Translator.png)
+![Headers](images/V1/schematics/09-Headers.png)
 
 ## How to use
 
@@ -134,9 +134,27 @@ Source lives in [firmware/](firmware/) as a PlatformIO project with two environm
 
 Build with `pio run -e mega2560` and `pio run -e esp32s3`. The ESP32-S3 co-processor handles the sensors over its I2C1/SPI3 buses; the Mega keeps standard Arduino compatibility. See [firmware/README.md](firmware/README.md) for the full pin map.
 
+## Build and Testing
+
+Build notes, test results, and media for this revision live in
+[proof/V1/PROOF.md](proof/V1/PROOF.md). Build photos go in `proof/V1/image/`
+and test or demo clips go in `proof/V1/video/`.
+
 ## Known Issues
 
 - None yet. Board hasn't been fabbed. Expect some after the first build.
+
+## Repository Structure
+
+| Path | Contents |
+|------|----------|
+| `BOM.csv` | Bill of materials with LCSC part numbers and prices |
+| `cad/` | STEP export and mechanical CAD |
+| `firmware/` | PlatformIO source for the ATmega2560 and ESP32-S3 |
+| `images/V1/` | Board renders and schematic exports |
+| `kicad/` | KiCad project, schematics, PCB, and production files |
+| `proof/V1/` | Build and test evidence for this revision |
+| `JOURNAL.md` | Build log |
 
 ## Credits
 

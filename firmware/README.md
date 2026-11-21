@@ -91,3 +91,6 @@ Baud: 115200. The link is a raw byte bridge right now — Mega's `Serial` (USB) 
 | USB-UART | Serial0 (D0/D1) via FT231XS |
 | ESP32 link | Serial3 (D14/D15) |
 | FRAM (FM24C64C) | I2C, address 0x50 (D20/D21) |
+# Build Status
+- mega2560: compiles OK
+- esp32s3: build issue in environment (framework)
