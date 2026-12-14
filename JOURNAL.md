@@ -79,3 +79,30 @@ created_at: "2026-08-03T00:00:00Z"
 ![v2 render](blender/purple.png)
 
 **Total time spent: 1 hour**
+
+
+# October 10: v1 build and first tests
+
+## What I did:
+
+- soldered the v1 board over october 10-12, starting with the smd parts and then the through hole headers
+- fixed a few solder bridges on the main mcu and touch ups after the first pass
+- powered the board up and checked the 5v, 3.3v, and 3.3vp rails
+- tried the usb-c port, flashed the mega over icsp, and tested the esp32 through the header
+- ran quick checks on the neopixels, microsd slot, and mega headers
+
+## Why:
+
+- v1 needed a real build to see what actually worked instead of only what looked fine in kicad
+- the rail checks came first so a bad regulator or short would not take more parts out
+- the quick bring-up tests showed what was ready and what needed to change for v2
+
+## Screenshots:
+
+![bare board](proof/V1/image/board_arrived.jpg)
+![board with parts](proof/V1/image/board_with_parts.jpg)
+![first power up](proof/V1/image/board_turns_on.jpg)
+![esp32 programming](proof/V1/image/board_esp32_programming.jpg)
+![neopixels lit](proof/V1/image/board_neopixels_red.jpg)
+
+**Total time spent: 6 hours**
