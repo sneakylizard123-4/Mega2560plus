@@ -1,15 +1,14 @@
 ---
-title: "Mega 2560+"
+title: "Mega 2560+ V2"
 author: sneak
-description: "Upgraded Arduino Mega 2560 with an onboard sensor suite and ESP32-S3 co-processor for WiFi and Bluetooth"
+description: "V2 changes for the Mega 2560+ board"
 created_at: "2026-08-03T00:00:00Z"
 ---
 
-# November 11: starting v2
+# November 11: usb and esp32 fixes
 
 ## What I did
 
-- went back through the v1 proof and test table
 - swapped the usb-uart bridge from the ft231xs to an ft232rl
 - replaced the esp32-s3-wroom-1u with an esp32-s3-mini-1u
 - added a second usb-c port wired straight to the esp32 native usb
@@ -59,20 +58,18 @@ created_at: "2026-08-03T00:00:00Z"
 
 ---
 
-# December 6: v2 on the copper
+# December 6: v2 silkscreen and production files
 
 ## What I did
 
 - renamed the board to Mega 2560+ V2 on the copper and mask layers
 - re-exported the production zip so the fab files match the silkscreen
-- updated the blender model and render
-- cleared out the old readme and journal so the v2 docs start clean
+- updated the blender model and render to match the v2 board
 
 ## Why
 
 - the revision should be readable on the bare board, not just in the filename
-- if the render and gerbers disagree with the silkscreen it gets confusing fast
-- keeping v1 history in proof/v1 and starting the docs over keeps this readable
+- the render and production files need to match the board that gets ordered
 
 ## Screenshots
 
