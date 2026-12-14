@@ -11,15 +11,15 @@ created_at: "2026-08-03T00:00:00Z"
 
 - went back through the v1 proof and test table
 - swapped the usb-uart bridge from the ft231xs to an ft232rl
-- replaced the esp32-s3-wroom-1u with an esp32-s3-mini-1u
+- replaced the esp32-s3-wroom-1u with an esp32-s3-mini-1u to save space (usb is big)
 - added a second usb-c port wired straight to the esp32 native usb
 - updated the esd protection and cc resistors for the two ports
 
 ## Why:
 
-- the ft231xs is a 3.3v part and it died on v1, so usb never enumerated. the ft232rl is a 5v part and fits the 5v usb rail without a separate supply
-- the esp32 on v1 had no easy programming path. the mini-1u has native usb on dedicated pins, so the second usb-c port can program it without a header or a button dance
-- two ports keeps the mega usb-uart and the esp32 usb separate instead of trying to share one connector
+- ft231xs cant handle 5v and cooked itself
+- needed to use uart to flash the esp32 -> slow and janky
+- 2 usbs make programming easier
 
 ## Screenshots:
 
@@ -34,21 +34,21 @@ created_at: "2026-08-03T00:00:00Z"
 
 ## What I did:
 
-- removed the scd41 co2 sensor
+- removed the scd41
 - replaced the 8 ws2812b leds with a 5x5 grid of 25
-- added 12 single color indicator leds with series resistors
+- added indicator leds
 - added decoupling for the led grid
 - re-annotated the whole board and rerouted the pcb
 - moved the sensors away from the buck converter
-- kept the board outline at 53.3 x 101.6 mm
+- kept the board outline at the standard mega 2560 size
 
 ## Why:
 
-- the scd41 was the most expensive part on v1 and i never got it tested. the bme680 already does temperature, humidity, pressure and gas, so dropping the scd41 cuts cost and one untested block
-- the 5x5 grid gives a real display for status and animations instead of a single row of 8
-- the indicator leds cover the mega led on d13, the esp32 user and sd leds, the ft232 cbus pins, and the 3.3v, 5v and vin rails. that makes it possible to see what is alive without a serial console
-- the sensors sat right next to the buck on v1. moving them apart should keep the temperature and gas readings cleaner
-- keeping the outline means the mega headers and shields still fit
+- price to performance of the scd41 sucks and it isnt needed most of the time
+- 5x5 grid makes room for bigger neopixel projects
+- indicator led silkscreen makes sure i know what each led does
+- sensors sat right next to buck converter on the v1 -> highly suboptimal for sensor readings
+- keeping the mega footprint for maximum compatibility
 
 ## Screenshots:
 
@@ -63,16 +63,15 @@ created_at: "2026-08-03T00:00:00Z"
 
 ## What I did:
 
-- renamed the board to Mega 2560+ V2 on the copper and mask layers
-- re-exported the production zip so the fab files match the silkscreen
-- updated the blender model and render
-- cleared out the old readme and journal so the v2 docs start clean
+- changed mask and copper text to add v2
+- remade gerbers for v2 (again)
+- blender model and render
+- cleaned readme
 
 ## Why:
 
-- the revision should be readable on the bare board, not just in the filename
-- if the render and gerbers disagree with the silkscreen it gets confusing fast
-- keeping v1 history in proof/v1 and starting the docs over keeps this readable
+- to make the v2 board more noticable that it isnt the v1 board
+- put v1 proof in proof/V1 to make room for v2
 
 ## Screenshots:
 
@@ -85,17 +84,19 @@ created_at: "2026-08-03T00:00:00Z"
 
 ## What I did:
 
-- soldered the v1 board over october 10-12, starting with the smd parts and then the through hole headers
-- fixed a few solder bridges on the main mcu and touch ups after the first pass
-- powered the board up and checked the 5v, 3.3v, and 3.3vp rails
-- tried the usb-c port, flashed the mega over icsp, and tested the esp32 through the header
-- ran quick checks on the neopixels, microsd slot, and mega headers
+- started building the v1 pcb
+- fixed solder bridges on the ft231xs and mega2560
+- powered up the board and tested power rails
+- tried to program over usb (didnt work)
+- programmed over icsp (worked)
+- tested the neopixels, card slot and headers
 
 ## Why:
 
-- v1 needed a real build to see what actually worked instead of only what looked fine in kicad
-- the rail checks came first so a bad regulator or short would not take more parts out
-- the quick bring-up tests showed what was ready and what needed to change for v2
+- needed to prove my work works
+- rail checks to make sure there arent any shorts
+- test programming esp32 and mega2560
+- tested sensors and neopixels
 
 ## Screenshots:
 
